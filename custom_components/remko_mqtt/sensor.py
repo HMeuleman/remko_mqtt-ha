@@ -9,12 +9,11 @@ from homeassistant.components.sensor import (
 )
 
 from homeassistant.const import (
-    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
 )
-from homeassistant.helpers.device_registry import DeviceEntryType
+from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
 
 from homeassistant.const import (
     UnitOfTemperature,
