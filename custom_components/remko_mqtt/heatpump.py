@@ -196,7 +196,7 @@ class HeatPump:
         #await asyncio.sleep(5)
         #self._mqtt_counter = self._freq
         self._mqtt_counter = 1
-        self._hass.async_create_task(self.mqtt_keep_alive())
+        self._hass.async_create_task(self.mqtt_keep_alive(initial=True))
         self._hass.bus.fire(self._domain + "_" + self._id + "_msg_rec_event", {})
 
     async def remove_mqtt(self):
@@ -228,7 +228,7 @@ class HeatPump:
 
         _LOGGER.debug("Language[%s]", self._langid)
 
-        await self.mqtt_keep_alive()
+        await self.mqtt_keep_alive(initial=True)
 
     async def async_reset(self):
         """Reset this heatpump to default state."""
@@ -298,7 +298,7 @@ class HeatPump:
         #self._mqtt_counter = self._freq
         #self._hass.bus.fire(self._domain + "_" + self._id + "_msg_rec_event", {})
 
-    async def mqtt_keep_alive(self) -> None:
+    async def mqtt_keep_alive(self, initial: bool = False) -> None:
         """Heatpump sends MQTT messages only when triggered."""
 
         topic = self._cmd_topic
@@ -307,9 +307,12 @@ class HeatPump:
         else:
             payload = json.dumps({"FORCE_RESPONSE": True})
 
-        #max. frequency in which a request is posted is 30 seconds. 
+        # Wait the configured frequency between requests; the initial
+        # request after boot/reload is sent immediately.
+        delay = self._freq if self._freq and self._freq > 0 else 30
         self._mqtt_counter = 0
-        await asyncio.sleep(30)
+        if not initial:
+            await asyncio.sleep(delay)
         self._mqtt_counter = 1
         
         _LOGGER.debug("topic:[%s]", topic)
