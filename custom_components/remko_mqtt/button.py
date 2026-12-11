@@ -5,14 +5,13 @@ from homeassistant.core import HomeAssistant, callback
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import (
-    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
     EntityCategory,
 )
 
-from homeassistant.helpers.device_registry import DeviceEntryType
+from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
 
 from .const import (
     DOMAIN,

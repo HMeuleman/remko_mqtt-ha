@@ -6,7 +6,6 @@ from homeassistant.const import STATE_OFF, STATE_ON
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import (
-    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
@@ -15,7 +14,7 @@ from homeassistant.const import (
     EntityCategory,
 )
 
-from homeassistant.helpers.device_registry import DeviceEntryType
+from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
 
 from homeassistant.const import PERCENTAGE
 from .const import (
