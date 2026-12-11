@@ -4,11 +4,12 @@ from homeassistant.core import callback
 
 from homeassistant.components.number import NumberEntity
 from homeassistant.const import (
+    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
 )
-from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
+from homeassistant.helpers.device_registry import DeviceEntryType
 
 from homeassistant.const import UnitOfTemperature
 
@@ -17,7 +18,6 @@ from .const import (
     CONF_ID,
     CONF_NAME,
     CONF_VER,
-    INITIAL_STATE,
 )
 
 from .remko_regs import (
@@ -214,14 +214,20 @@ class HeatPumpNumber(NumberEntity):
             self._heatpump._hpstate[self._vp_reg] = value
             await self._heatpump.send_mqtt_reg(self._idx, value)
 
+    async def async_update(self):
+        """Update the value of the entity."""
+        """Update the new state of the sensor."""
+
+        _LOGGER.debug("update: " + self._idx)
+        self._state = self._hpstate.get_value(self._vp_reg)
+        if self._state is None:
+            _LOGGER.warning("Could not get data for %s", self._idx)
+
     async def _async_update_event(self, event):
         """Update the new state of the sensor."""
 
         _LOGGER.debug("event: " + self._idx)
         state = self._hpstate[self._vp_reg]
-        if state == INITIAL_STATE:
-            # No real data received yet, keep the number unknown
-            state = None
         if state is None:
             _LOGGER.debug("Could not get data for %s", self._idx)
         if self._state != state:

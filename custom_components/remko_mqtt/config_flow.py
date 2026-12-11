@@ -144,11 +144,15 @@ class DomainConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        return OptionsFlow()
+        return OptionsFlow(config_entry)
 
 
 class OptionsFlow(config_entries.OptionsFlow):
-    """Options flow handler. config_entry is set by the framework."""
+    """HASL config flow options handler."""
+
+    def __init__(self, config_entry):
+        """Initialize HASL options flow."""
+        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         """Manage the options."""

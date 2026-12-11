@@ -6,6 +6,7 @@ from homeassistant.const import STATE_OFF, STATE_ON
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.const import (
+    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
@@ -14,7 +15,7 @@ from homeassistant.const import (
     EntityCategory,
 )
 
-from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
+from homeassistant.helpers.device_registry import DeviceEntryType
 
 from homeassistant.const import PERCENTAGE
 from .const import (
@@ -169,6 +170,17 @@ class HeatPumpSwitch(SwitchEntity):
     def device_class(self):
         """Return the class of this device."""
         return f"{DOMAIN}_HeatPumpSwitch"
+
+    async def async_update(self):
+        """Update the value of the entity."""
+        """Update the new state of the sensor."""
+
+        _LOGGER.debug("update: " + self._idx)
+        reg_state = self._hpstate.get_value(self._vp_reg)
+        if self._state is None:
+            _LOGGER.warning("Could not get data for %s", self._idx)
+        else:
+            self._state = int(reg_state) > 0
 
     async def _async_update_event(self, event):
         """Update the new state of the sensor."""
