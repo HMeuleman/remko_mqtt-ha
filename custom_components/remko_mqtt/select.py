@@ -5,12 +5,13 @@ from typing import List
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.const import (
+    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
 )
 
-from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
+from homeassistant.helpers.device_registry import DeviceEntryType
 
 from .const import (
     DOMAIN,
