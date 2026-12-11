@@ -20,6 +20,11 @@ CONF_LANGUAGE = "language"
 CONF_DATA = "data_msg"
 CONF_FREQ = "freq"
 DEFAULT_DBG = False
+
+# Internal "no data received yet" value in _hpstate, never published as a
+# sensor state: entities map it to None so they show unknown until the first
+# real MQTT message arrives.
+INITIAL_STATE = -1
 AVAILABLE_LANGUAGES = ["de", "en", "fr", "it", "nl"]
 
 
