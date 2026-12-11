@@ -239,12 +239,6 @@ class HeatPump:
     def hpstate(self):
         return self._hpstate
 
-    def get_value(self, item):
-        """Get value for sensor."""
-        res = self._hpstate.get(item)
-        _LOGGER.debug("get_value(" + item + ")=%d", res)
-        return res
-
     def update_state(self, command, state_command):
         """Send MQTT message to Remko."""
         _LOGGER.debug("update_state:" + command + " " + state_command)
