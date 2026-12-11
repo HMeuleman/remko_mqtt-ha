@@ -5,14 +5,13 @@ from homeassistant.core import HomeAssistant, callback
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import (
-    ATTR_IDENTIFIERS,
     ATTR_MANUFACTURER,
     ATTR_MODEL,
     ATTR_NAME,
     EntityCategory,
 )
 
-from homeassistant.helpers.device_registry import DeviceEntryType
+from homeassistant.helpers.device_registry import ATTR_IDENTIFIERS, DeviceEntryType
 
 from .const import (
     DOMAIN,
@@ -86,7 +85,7 @@ class HeatPumpButton(ButtonEntity):
 
         # set HA instance attributes directly (mostly don't use property)
         self._attr_unique_id = f"{heatpump._domain}_{device_id}"
-        self.entity_id = f"switch.{heatpump._domain}_{device_id}"
+        self.entity_id = f"button.{heatpump._domain}_{device_id}"
 
         _LOGGER.debug("entity_id:" + self.entity_id)
         _LOGGER.debug("idx:" + device_id)
