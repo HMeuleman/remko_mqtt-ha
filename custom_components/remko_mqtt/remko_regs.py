@@ -36,7 +36,9 @@ reg_id = {
     "in_wp_temp": ["5581", "temperature", "°C", 0, 70],
     "verw_water_temp": ["5190", "temperature", "°C", 0, 70],
     "el_consumption": ["5320", "sensor_el", "W", 0, 6000],
-    "energy_heating": ["5374", "sensor_en", "kWh", "", ""],
+    # Not supported by all heatpump models; register 5374 is not in query_list,
+    # so without this commented out the sensor stays unknown forever.
+    #"energy_heating": ["5374", "sensor_en", "kWh", "", ""],
     "el_inside_unit": ["5579", "sensor_elc", "W", "", ""],
     "dhw_heating": ["5693", "action", "", "", ""],
     "comp_starts": ["5822", "number", "", "" , "" ],
