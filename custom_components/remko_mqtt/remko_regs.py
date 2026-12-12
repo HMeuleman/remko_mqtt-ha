@@ -40,7 +40,10 @@ reg_id = {
     # so without this commented out the sensor stays unknown forever.
     #"energy_heating": ["5374", "sensor_en", "kWh", "", ""],
     "el_inside_unit": ["5579", "sensor_elc", "W", "", ""],
-    "dhw_heating": ["5693", "action", "", "", ""],
+    # DHW (domestic hot water) is not supported by heating-only heatpump
+    # models; without this commented out a dhw_heating button is created
+    # for a function the heatpump does not have.
+    #"dhw_heating": ["5693", "action", "", "", ""],
     "comp_starts": ["5822", "number", "", "" , "" ],
     "comp_hours": ["5824", "number", "", "" , "" ],
     "communication_status": ["communication_status", "generated_sensor", "", 0, 0],
