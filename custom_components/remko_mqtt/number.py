@@ -77,6 +77,8 @@ async def async_setup_entry(
                     vp_mode,
                 )
             )
+    entities.append(DebugQueryRegNumber(hass, heatpump))
+    entities.append(DebugSetValueNumber(hass, heatpump))
     async_add_entities(entities)
 
 
@@ -229,3 +231,97 @@ class HeatPumpNumber(NumberEntity):
             self._state = state
             self.async_schedule_update_ha_state()
             _LOGGER.debug("async_update_ha: %s", str(state))
+
+
+class DebugQueryRegNumber(NumberEntity):
+    """Debug input: register id (decimal) to add to the query list. 0 = off."""
+
+    def __init__(self, hass, heatpump):
+        self.hass = hass
+        self._heatpump = heatpump
+        self._attr_unique_id = f"{heatpump._domain}_debug_query_reg"
+        self.entity_id = f"number.{heatpump._domain}_debug_query_reg"
+        self._name = "Debug query register"
+        self._icon = "mdi:bug"
+        self._attr_native_min_value = 0
+        self._attr_native_max_value = 65535
+        self._attr_native_step = 1
+        self._attr_mode = "box"
+        self._attr_device_info = {
+            ATTR_IDENTIFIERS: {(heatpump._id, "Remko-MQTT")},
+            ATTR_NAME: CONF_NAME,
+            ATTR_MANUFACTURER: "Remko",
+            ATTR_MODEL: CONF_VER,
+            "entry_type": DeviceEntryType.SERVICE,
+        }
+
+    @property
+    def name(self):
+        """Return the name of the number."""
+        return self._name
+
+    @property
+    def should_poll(self):
+        """No need to poll."""
+        return False
+
+    @property
+    def icon(self):
+        """Return the icon of the number."""
+        return self._icon
+
+    @property
+    def native_value(self):
+        """Return the selected debug register id."""
+        return self._heatpump._debug_reg
+
+    async def async_set_native_value(self, value: float) -> None:
+        self._heatpump.set_debug_reg(int(value))
+        self.async_write_ha_state()
+
+
+class DebugSetValueNumber(NumberEntity):
+    """Debug input: raw value (decimal) to write to the selected debug register."""
+
+    def __init__(self, hass, heatpump):
+        self.hass = hass
+        self._heatpump = heatpump
+        self._attr_unique_id = f"{heatpump._domain}_debug_set_value"
+        self.entity_id = f"number.{heatpump._domain}_debug_set_value"
+        self._name = "Debug set value"
+        self._icon = "mdi:bug"
+        self._attr_native_min_value = -32768
+        self._attr_native_max_value = 65535
+        self._attr_native_step = 1
+        self._attr_mode = "box"
+        self._attr_device_info = {
+            ATTR_IDENTIFIERS: {(heatpump._id, "Remko-MQTT")},
+            ATTR_NAME: CONF_NAME,
+            ATTR_MANUFACTURER: "Remko",
+            ATTR_MODEL: CONF_VER,
+            "entry_type": DeviceEntryType.SERVICE,
+        }
+
+    @property
+    def name(self):
+        """Return the name of the number."""
+        return self._name
+
+    @property
+    def should_poll(self):
+        """No need to poll."""
+        return False
+
+    @property
+    def icon(self):
+        """Return the icon of the number."""
+        return self._icon
+
+    @property
+    def native_value(self):
+        """Return the last written value (always 0 placeholder)."""
+        return 0
+
+    async def async_set_native_value(self, value: float) -> None:
+        await self._heatpump.send_debug_value(value)
+        self.async_write_ha_state()

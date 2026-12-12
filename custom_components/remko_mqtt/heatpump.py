@@ -151,7 +151,11 @@ class HeatPump:
                                 mode = f"dhwopmode{int(json_dict[k], 16)}"
                             self._hpstate[k] = id_names[mode][self._langid]
                     else:
-                        _LOGGER.debug("IGNORE [%s] [%s]", k, json_dict[k])
+                        if self._debug_reg and k == str(self._debug_reg):
+                            self._debug_raw = json_dict[k]
+                            _LOGGER.debug("DEBUG reg [%s] raw [%s]", k, json_dict[k])
+                        else:
+                            _LOGGER.debug("IGNORE [%s] [%s]", k, json_dict[k])
                 self._hpstate["communication_status"] = json_dict.get(
                     "vp_read", "Ok"
                 )
@@ -179,6 +183,11 @@ class HeatPump:
         self.unsubscribe_callback = None
         self._freq = entry.data[CONF_FREQ]
         #self._mqtt_counter = entry.data[CONF_FREQ]
+
+        # Debug register support: extra register id to query (0 = off) and
+        # the raw (hex string) value last received for it.
+        self._debug_reg = 0
+        self._debug_raw = None
 
         # Create reverse lookup dictionary (id_reg->reg_number)
 
@@ -298,12 +307,44 @@ class HeatPump:
         #self._mqtt_counter = self._freq
         #self._hass.bus.fire(self._domain + "_" + self._id + "_msg_rec_event", {})
 
+    def set_debug_reg(self, reg) -> None:
+        """Select an extra register id (decimal) to query, 0 = off."""
+        self._debug_reg = int(reg)
+        self._debug_raw = None
+        self._hass.bus.fire(self._domain + "_" + self._id + "_msg_rec_event", {})
+        # Query the new register immediately instead of waiting for the timeout
+        self._hass.async_create_task(self.mqtt_keep_alive(initial=True))
+
+    async def send_debug_value(self, value) -> None:
+        """Write a raw value to the debug register, then query immediately."""
+        if not self._debug_reg:
+            _LOGGER.error("No debug register selected")
+            return
+        register = str(self._debug_reg)
+        ivalue = int(value)
+        if ivalue < 0:
+            hex_str = hex(ivalue + 65536).upper()
+        else:
+            hex_str = hex(ivalue).upper()
+        hex_str = hex_str[2:].zfill(4)
+        payload = json.dumps({"values": {register: hex_str}})
+        _LOGGER.debug("topic:[%s]", self._cmd_topic)
+        _LOGGER.debug("payload:[%s]", payload)
+        self._hass.async_create_task(
+            mqtt.async_publish(self._hass, self._cmd_topic, payload, qos=2, retain=False)
+        )
+        # Fetch the register right away so the new value shows up at once
+        await self.mqtt_keep_alive(initial=True)
+
     async def mqtt_keep_alive(self, initial: bool = False) -> None:
         """Heatpump sends MQTT messages only when triggered."""
 
         topic = self._cmd_topic
-        if query_list:
-            payload = json.dumps({"FORCE_RESPONSE": True, "query_list": query_list})
+        ql = list(query_list)
+        if self._debug_reg and self._debug_reg not in ql:
+            ql.append(self._debug_reg)
+        if ql:
+            payload = json.dumps({"FORCE_RESPONSE": True, "query_list": ql})
         else:
             payload = json.dumps({"FORCE_RESPONSE": True})
 
