@@ -79,6 +79,11 @@ class HeatPump:
                 return
             if message.topic == self._data_topic:
                 for k in json_dict:
+                    # Capture the raw value of the debug register, whether or
+                    # not it is a known register
+                    if self._debug_reg and k == str(self._debug_reg) and json_dict[k] != "":
+                        self._debug_raw = json_dict[k]
+                        _LOGGER.debug("DEBUG reg [%s] raw [%s]", k, json_dict[k])
                     # Map incomming registers to named settings based on id_reg (Remko_regs)
                     if k in self._id_reg and json_dict[k] != "":
                         _LOGGER.debug("id [%s] value [%s] => [%s]", k, self._hpstate[k], json_dict[k])
@@ -151,11 +156,7 @@ class HeatPump:
                                 mode = f"dhwopmode{int(json_dict[k], 16)}"
                             self._hpstate[k] = id_names[mode][self._langid]
                     else:
-                        if self._debug_reg and k == str(self._debug_reg):
-                            self._debug_raw = json_dict[k]
-                            _LOGGER.debug("DEBUG reg [%s] raw [%s]", k, json_dict[k])
-                        else:
-                            _LOGGER.debug("IGNORE [%s] [%s]", k, json_dict[k])
+                        _LOGGER.debug("IGNORE [%s] [%s]", k, json_dict[k])
                 self._hpstate["communication_status"] = json_dict.get(
                     "vp_read", "Ok"
                 )
